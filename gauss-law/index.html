@@ -991,7 +991,7 @@ margin-right: 0; }
          they are always cleared when you change slides). "Clear" wipes everything now.
        - Marks are not part of the slide: they never appear in the PDF handouts. -->
   <style>
-.pc-canvas { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 30; }
+.pc-canvas { position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 #pc-hl { opacity: 0.42; mix-blend-mode: multiply; }
 .pc-ui { position: fixed; left: 8px; top: 50%; transform: translateY(-50%); z-index: 40; display: flex; flex-direction: column;
 gap: 6px; padding: 6px; border-radius: 14px; background: rgba(255,255,255,0.92); box-shadow: 0 1px 8px rgba(0,0,0,0.35);
@@ -1021,13 +1021,20 @@ justify-content: center; font-size: 22px; cursor: pointer; color: #222; border: 
       hl = mk('pc-hl'); ink = mk('pc-ink'); hctx = hl.getContext('2d'); ictx = ink.getContext('2d');
       ui = document.createElement('div'); ui.className = 'pc-ui pc-collapsed'; document.body.appendChild(ui);
       sizeCanvases(); window.addEventListener('resize', function () { sizeCanvases(); redraw(); });
+      window.addEventListener('orientationchange', function () { setTimeout(function () { sizeCanvases(); redraw(); }, 250); });
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { sizeCanvases(); redraw(); });
       ui.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
       ui.addEventListener('click', function (e) { e.stopPropagation(); });
       renderUI();
     }
     function sizeCanvases() {
       dpr = Math.min(window.devicePixelRatio || 1, 3);
-      [ink, hl].forEach(function (c) { c.width = Math.round(innerWidth * dpr); c.height = Math.round(innerHeight * dpr); });
+      // Size the CSS box in px from innerWidth/innerHeight (what clientX/Y are measured against). On iPad Safari
+      // 100vh is taller than the visible area, which stretched the canvas and put marks below the pencil tip.
+      [ink, hl].forEach(function (c) {
+        c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+        c.width = Math.round(innerWidth * dpr); c.height = Math.round(innerHeight * dpr);
+      });
     }
     function btn(txt, cls, title, fn) {
       var b = document.createElement('button'); b.type = 'button'; b.className = cls || ''; b.title = title; b.setAttribute('aria-label', title);
