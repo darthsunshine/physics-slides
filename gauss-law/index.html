@@ -1111,7 +1111,7 @@ justify-content: center; font-size: 22px; cursor: pointer; color: #222; border: 
       var tool = (e.buttons & 32 || e.button === 5) ? 'erase' : st.mode;
       cur = {tool: tool, id: e.pointerId};
       if (tool === 'erase') { eraseAt(e.clientX, e.clientY); return; }
-      cur.s = {t: tool, c: tool === 'hl' ? HL[st.hc] : INK[st.pc], w: tool === 'hl' ? 26 : 3.2, pts: [pos(e)]};
+      cur.s = {t: tool, c: tool === 'hl' ? HL[st.hc] : INK[st.pc], w: tool === 'hl' ? 26 : 5.5, pts: [pos(e)]};
       cur.straight = tool === 'hl' && st.straight;
       strokes.push(cur.s); drawStroke(cur.s, true);
     }
